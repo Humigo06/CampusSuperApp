@@ -11,6 +11,11 @@
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="css/style.css">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
 </head>
 <body>
 
@@ -62,28 +67,28 @@
             </section>
         </header>
 
-        <!-- Current weather information -->
+        <!-- Weather -->
         <section class="mb-4">
-            <h2 class="h4">Current Weather</h2>
-
-            <div class="card p-3" id="weather">
-                <p class="mb-0">
-                    Weather information will appear here.
-                </p>
-            </div>
-        </section>
-
-        <!-- Main campus map -->
-        <section class="mb-4">
-            <h2 class="h4">Explore Campus</h2>
+            <h2 class="h4 mb-3">Current Campus Weather</h2>
 
             <div class="card">
-                <div class="map-placeholder d-flex justify-content-center
-                            align-items-center">
-                    <h3>Campus Map</h3>
+                <div class="card-body" id="weather">
+                    <p>Loading weather...</p>
                 </div>
             </div>
         </section>
+
+        <!-- Campus Map -->
+        <section class="mb-4">
+            <h2 class="h4 mb-3">Campus Map</h2>
+
+            <div id="campus-map"></div>
+
+            <p class="text-muted mt-2">
+                Map data provided by OpenStreetMap.
+            </p>
+        </section>
+
 
         <!-- Campus location cards -->
         <section>
@@ -174,6 +179,9 @@
 
     <!-- Bootstrap JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <!-- Custom JavaScript -->
     <script src="js/script.js"></script>

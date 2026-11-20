@@ -92,6 +92,27 @@ document.addEventListener("DOMContentLoaded", function () {
         endDate: "2026-12-11" 
     };
 
+    // Initialize the campus map
+    const mapElement = document.getElementById("campus-map");
+
+    if (mapElement) {
+
+        // Approximate center of campus
+        const campusLocation = [41.225912, -85.813395];
+
+        const map = L.map("campus-map").setView(campusLocation, 16);
+
+        // Load map tiles from OpenStreetMap
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // Add a marker for school
+        L.marker(campusLocation)
+            .addTo(map)
+            .bindPopup("<b>Grace College</b><br>Winona Lake, Indiana");
+    }
+
     // Convert a YYYY-MM-DD date into a UTC timestamp.
     // This avoids daylight-saving-time issues when calculating days.
     function getDateTimestamp(dateString) {

@@ -163,3 +163,22 @@ main {
     font-weight: bold;
     margin-top: 10px;
 }
+
+
+/* Campus map */
+#campus-map {
+    height: 450px;
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+}
+
+/* Weather display */
+#weather {
+    min-height: 100px;
+}
+
+.weather-temperature {
+    font-size: 2rem;
+    font-weight: bold;
+}
