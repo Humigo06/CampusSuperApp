@@ -92,6 +92,203 @@ document.addEventListener("DOMContentLoaded", function () {
         endDate: "2026-12-11" 
     };
 
+    // Convert a YYYY-MM-DD date into a UTC timestamp.
+    // This avoids daylight-saving-time issues when calculating days.
+    function getDateTimestamp(dateString) {
+        const [year, month, day] = dateString.split("-").map(Number);
+
+        return Date.UTC(year, month - 1, day);
+    }
+
+    // Calculate the number of days between two dates.
+    function getDaysBetween(startDate, endDate) {
+        const start = getDateTimestamp(startDate);
+        const end = getDateTimestamp(endDate);
+
+        return Math.max(0, Math.round(
+            (end - start) / (1000 * 60 * 60 * 24)
+        ));
+    }
+
+    // Calendar elements
+    const calendarGrid = document.getElementById("calendar-grid");
+    const calendarMonth = document.getElementById("calendar-month");
+    const previousButton = document.getElementById("previous-month");
+    const nextButton = document.getElementById("next-month");
+
+    // Only run this code on the calendar page
+    if (calendarGrid) {
+    
+        // The month currently being displayed
+        let currentDate = new Date();
+    
+        function displayCalendar() {
+
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            // Display the month and year
+            const monthName = currentDate.toLocaleString("default", {
+                month: "long"
+            });
+
+            calendarMonth.textContent = `${monthName} ${year}`;
+
+            // Get information about the month
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            // Recreate weekday headings
+            calendarGrid.innerHTML = `
+                <div class="calendar-weekday">Sun</div>
+                <div class="calendar-weekday">Mon</div>
+                <div class="calendar-weekday">Tue</div>
+                <div class="calendar-weekday">Wed</div>
+                <div class="calendar-weekday">Thu</div>
+                <div class="calendar-weekday">Fri</div>
+                <div class="calendar-weekday">Sat</div>
+            `;
+
+            // Add empty spaces before the first day
+            for (let i = 0; i < firstDay; i++) {
+                const emptyDay = document.createElement("div");
+                emptyDay.classList.add("calendar-day", "empty");
+                calendarGrid.appendChild(emptyDay);
+            }
+
+            // Add the dates
+            for (let day = 1; day <= daysInMonth; day++) {
+
+                const dayElement = document.createElement("div");
+                dayElement.classList.add("calendar-day");
+
+                // Format the date as YYYY-MM-DD
+                const dateString =
+                    `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+                // Highlight today's date
+                const today = new Date();
+                if (
+                    day === today.getDate() &&
+                    month === today.getMonth() &&
+                    year === today.getFullYear()
+                ) {
+                    dayElement.classList.add("today");
+                }
+
+                // Display the day number
+                const dateNumber = document.createElement("div");
+                dateNumber.textContent = day;
+                dayElement.appendChild(dateNumber);
+
+                // Find events occurring on this date
+                const dayEvents = events.filter(event =>
+                    event.date === dateString
+                );
+
+                // Display each event
+                dayEvents.forEach(event => {
+                    const eventElement = document.createElement("div");
+
+                    eventElement.classList.add("calendar-event");
+                    eventElement.classList.add(`${event.type}-event`);
+
+                    eventElement.textContent = event.name;
+
+                    dayElement.appendChild(eventElement);
+                });
+
+                calendarGrid.appendChild(dayElement);
+            }
+        }
+
+        // Calculate and display the current session statistics.
+        function updateSessionStats() {
+
+            const daysElement = document.getElementById("days-left");
+            const creditsElement = document.getElementById("chapel-credits");
+            const sessionElement = document.getElementById("session-name");
+
+            sessionElement.textContent = currentSession.name;
+
+            // Do not calculate until the session dates are provided.
+            if (!currentSession.startDate || !currentSession.endDate) {
+                daysElement.textContent = "--";
+                creditsElement.textContent = "--";
+                return;
+            }
+
+            // Get today's date in YYYY-MM-DD format.
+            const today = new Date();
+            const todayString = [
+                today.getFullYear(),
+                String(today.getMonth() + 1).padStart(2, "0"),
+                String(today.getDate()).padStart(2, "0")
+            ].join("-");
+
+            // Calculate days remaining in the session.
+            const daysLeft = getDaysBetween(
+                todayString,
+                currentSession.endDate
+            );
+
+            daysElement.textContent = daysLeft;
+
+            // Calculate remaining chapel credits.
+            const availableCredits = events
+                .filter(event =>
+                    event.type === "chapel" &&
+                    event.date >= todayString &&
+                    event.date >= currentSession.startDate &&
+                    event.date <= currentSession.endDate
+                )
+                .reduce((total, event) => total + event.credits, 0);
+
+            creditsElement.textContent = availableCredits;
+        }
+
+        // Update the milestone countdowns
+        function updateMilestones() {
+
+            const countdowns = document.querySelectorAll(".days-until");
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            countdowns.forEach(countdown => {
+
+                const eventDate = new Date(countdown.dataset.date + "T00:00:00");
+
+                const difference = eventDate - today;
+                const daysLeft = Math.ceil(difference / (1000 * 60 * 60 * 24));
+
+                if (daysLeft > 0) {
+                    countdown.textContent = daysLeft;
+                } else if (daysLeft === 0) {
+                    countdown.textContent = "Today!";
+                } else {
+                    countdown.textContent = "Passed";
+                }
+            });
+        }
+
+        // Move to the previous month
+        previousButton.addEventListener("click", function () {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            displayCalendar();
+        });
+
+        // Move to the next month
+        nextButton.addEventListener("click", function () {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            displayCalendar();
+        });
+
+        // Display the calendar when the page loads, update session stats, and milestones
+        displayCalendar();
+        updateSessionStats();
+        updateMilestones();
+    }
     // Initialize the campus map
     const mapElement = document.getElementById("campus-map");
 
@@ -113,203 +310,79 @@ document.addEventListener("DOMContentLoaded", function () {
             .bindPopup("<b>Grace College</b><br>Winona Lake, Indiana");
     }
 
-    // Convert a YYYY-MM-DD date into a UTC timestamp.
-    // This avoids daylight-saving-time issues when calculating days.
-    function getDateTimestamp(dateString) {
-        const [year, month, day] = dateString.split("-").map(Number);
+    // Retrieve current weather
+    async function getWeather() {
 
-        return Date.UTC(year, month - 1, day);
-    }
+        const weatherElement = document.getElementById("weather");
 
-    // Calculate the number of days between two dates.
-    function getDaysBetween(startDate, endDate) {
-        const start = getDateTimestamp(startDate);
-        const end = getDateTimestamp(endDate);
-
-        return Math.max(0, Math.round(
-            (end - start) / (1000 * 60 * 60 * 24)
-        ));
-    }
-
-    // Calculate and display the current session statistics.
-    function updateSessionStats() {
-
-        const daysElement = document.getElementById("days-left");
-        const creditsElement = document.getElementById("chapel-credits");
-        const sessionElement = document.getElementById("session-name");
-
-        sessionElement.textContent = currentSession.name;
-
-        // Do not calculate until the session dates are provided.
-        if (!currentSession.startDate || !currentSession.endDate) {
-            daysElement.textContent = "--";
-            creditsElement.textContent = "--";
+        if (!weatherElement) {
             return;
         }
 
-        // Get today's date in YYYY-MM-DD format.
-        const today = new Date();
-        const todayString = [
-            today.getFullYear(),
-            String(today.getMonth() + 1).padStart(2, "0"),
-            String(today.getDate()).padStart(2, "0")
-        ].join("-");
+        const latitude = 41.225912;
+        const longitude = -85.813395;
 
-        // Calculate days remaining in the session.
-        const daysLeft = getDaysBetween(
-            todayString,
-            currentSession.endDate
-        );
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=41.225912&longitude=-85.813395&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FIndiana%2FIndianapolis";
+        try {
+            const response = await fetch(url);
 
-        daysElement.textContent = daysLeft;
+            if (!response.ok) {
+                throw new Error(`Weather request failed: ${response.status}`);
+            }
 
-        // Calculate remaining chapel credits.
-        const availableCredits = events
-            .filter(event =>
-                event.type === "chapel" &&
-                event.date >= todayString &&
-                event.date >= currentSession.startDate &&
-                event.date <= currentSession.endDate
-            )
-            .reduce((total, event) => total + event.credits, 0);
+            const data = await response.json();
 
-        creditsElement.textContent = availableCredits;
+            console.log("Weather API response:", data);
+            const weather = data.current;
+
+            // Convert weather codes into descriptions
+            const weatherDescriptions = {
+                0: "Clear sky",
+                1: "Mainly clear",
+                2: "Partly cloudy",
+                3: "Overcast",
+                45: "Foggy",
+                48: "Rime fog",
+                51: "Light drizzle",
+                53: "Moderate drizzle",
+                55: "Heavy drizzle",
+                61: "Light rain",
+                63: "Moderate rain",
+                65: "Heavy rain",
+                71: "Light snow",
+                73: "Moderate snow",
+                75: "Heavy snow",
+                80: "Rain showers",
+                81: "Moderate rain showers",
+                82: "Heavy rain showers",
+                95: "Thunderstorm"
+            };
+
+            const description =
+                weatherDescriptions[weather.weather_code] || "Unknown conditions";
+
+            // Display the weather information
+            weatherElement.innerHTML = `
+                <p class="weather-temperature">
+                    ${weather.temperature_2m}°F
+                </p>
+                <h3 class="h5">${description}</h3>
+                <p>Feels like: ${weather.apparent_temperature}°F</p>
+                <p>Humidity: ${weather.relative_humidity_2m}%</p>
+                <p>Wind speed: ${weather.wind_speed_10m} mph</p>
+                <small class="text-muted">
+                    Updated: ${weather.time.replace("T", " ")}
+                </small>
+            `;
+
+        } catch (error) {
+            weatherElement.innerHTML =
+                "<p>Weather information is currently unavailable.</p>";
+
+            console.error("Weather error:", error);
+        }
     }
-
-    // Calendar elements
-    const calendarGrid = document.getElementById("calendar-grid");
-    const calendarMonth = document.getElementById("calendar-month");
-    const previousButton = document.getElementById("previous-month");
-    const nextButton = document.getElementById("next-month");
-
-    // Only run this code on the calendar page
-    if (!calendarGrid) {
-        return;
-    }
-
-    // The month currently being displayed
-    let currentDate = new Date();
-
     
-    function displayCalendar() {
-
-        const year = currentDate.getFullYear();
-        const month = currentDate.getMonth();
-
-        // Display the month and year
-        const monthName = currentDate.toLocaleString("default", {
-            month: "long"
-        });
-
-        calendarMonth.textContent = `${monthName} ${year}`;
-
-        // Get information about the month
-        const firstDay = new Date(year, month, 1).getDay();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-        // Recreate weekday headings
-        calendarGrid.innerHTML = `
-            <div class="calendar-weekday">Sun</div>
-            <div class="calendar-weekday">Mon</div>
-            <div class="calendar-weekday">Tue</div>
-            <div class="calendar-weekday">Wed</div>
-            <div class="calendar-weekday">Thu</div>
-            <div class="calendar-weekday">Fri</div>
-            <div class="calendar-weekday">Sat</div>
-        `;
-
-        // Add empty spaces before the first day
-        for (let i = 0; i < firstDay; i++) {
-            const emptyDay = document.createElement("div");
-            emptyDay.classList.add("calendar-day", "empty");
-            calendarGrid.appendChild(emptyDay);
-        }
-
-        // Add the dates
-        for (let day = 1; day <= daysInMonth; day++) {
-
-            const dayElement = document.createElement("div");
-            dayElement.classList.add("calendar-day");
-
-            // Format the date as YYYY-MM-DD
-            const dateString =
-                `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-
-            // Highlight today's date
-            const today = new Date();
-            if (
-                day === today.getDate() &&
-                month === today.getMonth() &&
-                year === today.getFullYear()
-            ) {
-                dayElement.classList.add("today");
-            }
-
-            // Display the day number
-            const dateNumber = document.createElement("div");
-            dateNumber.textContent = day;
-            dayElement.appendChild(dateNumber);
-
-            // Find events occurring on this date
-            const dayEvents = events.filter(event =>
-                event.date === dateString
-            );
-
-            // Display each event
-            dayEvents.forEach(event => {
-                const eventElement = document.createElement("div");
-
-                eventElement.classList.add("calendar-event");
-                eventElement.classList.add(`${event.type}-event`);
-
-                eventElement.textContent = event.name;
-
-                dayElement.appendChild(eventElement);
-            });
-
-            calendarGrid.appendChild(dayElement);
-        }
-    }
-
-    // Update the milestone countdowns
-    function updateMilestones() {
-
-        const countdowns = document.querySelectorAll(".days-until");
-
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        countdowns.forEach(countdown => {
-
-            const eventDate = new Date(countdown.dataset.date + "T00:00:00");
-
-            const difference = eventDate - today;
-            const daysLeft = Math.ceil(difference / (1000 * 60 * 60 * 24));
-
-            if (daysLeft > 0) {
-                countdown.textContent = daysLeft;
-            } else if (daysLeft === 0) {
-                countdown.textContent = "Today!";
-            } else {
-                countdown.textContent = "Passed";
-            }
-        });
-    }
-
-    // Move to the previous month
-    previousButton.addEventListener("click", function () {
-        currentDate.setMonth(currentDate.getMonth() - 1);
-        displayCalendar();
-    });
-
-    // Move to the next month
-    nextButton.addEventListener("click", function () {
-        currentDate.setMonth(currentDate.getMonth() + 1);
-        displayCalendar();
-    });
-
-    // Display the calendar when the page loads and update session stats
-    displayCalendar();
-    updateSessionStats();
-    updateMilestones();
+    // Display the weather when the page loads
+    getWeather();
 });
