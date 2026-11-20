@@ -138,3 +138,21 @@ main {
         font-size: 0.75rem;
     }
 }
+
+/* Events displayed inside calendar dates */
+.calendar-event {
+    font-size: 0.7rem;
+    padding: 2px 4px;
+    margin-top: 4px;
+    border-radius: 3px;
+    color: white;
+    overflow-wrap: anywhere;
+}
+
+.calendar-event.academic-event {
+    background-color: #0d6efd;
+}
+
+.calendar-event.chapel-event {
+    background-color: #198754;
+}

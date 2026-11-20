@@ -2,6 +2,28 @@
 // Wait until the HTML document has loaded.
 document.addEventListener("DOMContentLoaded", function () {
 
+    // Example calendar events
+    const events = [
+        {
+            date: "2026-11-20",
+            name: "Example Academic Event",
+            type: "academic",
+            credits: 0
+        },
+        {
+            date: "2026-11-24",
+            name: "Example Chapel",
+            type: "chapel",
+            credits: 1
+        },
+        {
+            date: "2026-11-27",
+            name: "Example Day of Worship",
+            type: "chapel",
+            credits: 3
+        }
+    ];
+
     // Calendar elements
     const calendarGrid = document.getElementById("calendar-grid");
     const calendarMonth = document.getElementById("calendar-month");
@@ -16,25 +38,24 @@ document.addEventListener("DOMContentLoaded", function () {
     // The month currently being displayed
     let currentDate = new Date();
 
+    
     function displayCalendar() {
 
-        // Get the current year and month
         const year = currentDate.getFullYear();
         const month = currentDate.getMonth();
 
-        // Display the month and year in the heading
+        // Display the month and year
         const monthName = currentDate.toLocaleString("default", {
             month: "long"
         });
 
         calendarMonth.textContent = `${monthName} ${year}`;
 
-        // Find the first day of the month and number of days
+        // Get information about the month
         const firstDay = new Date(year, month, 1).getDay();
         const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-        // Clear the previous calendar dates
-        // Keep the weekday headings
+        // Recreate weekday headings
         calendarGrid.innerHTML = `
             <div class="calendar-weekday">Sun</div>
             <div class="calendar-weekday">Mon</div>
@@ -52,24 +73,47 @@ document.addEventListener("DOMContentLoaded", function () {
             calendarGrid.appendChild(emptyDay);
         }
 
-        // Add each day of the month
+        // Add the dates
         for (let day = 1; day <= daysInMonth; day++) {
 
             const dayElement = document.createElement("div");
             dayElement.classList.add("calendar-day");
 
-            // Check whether this date is today
-            const isToday =
-                day === new Date().getDate() &&
-                month === new Date().getMonth() &&
-                year === new Date().getFullYear();
+            // Format the date as YYYY-MM-DD
+            const dateString =
+                `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
-            if (isToday) {
+            // Highlight today's date
+            const today = new Date();
+            if (
+                day === today.getDate() &&
+                month === today.getMonth() &&
+                year === today.getFullYear()
+            ) {
                 dayElement.classList.add("today");
             }
 
             // Display the day number
-            dayElement.textContent = day;
+            const dateNumber = document.createElement("div");
+            dateNumber.textContent = day;
+            dayElement.appendChild(dateNumber);
+
+            // Find events occurring on this date
+            const dayEvents = events.filter(event =>
+                event.date === dateString
+            );
+
+            // Display each event
+            dayEvents.forEach(event => {
+                const eventElement = document.createElement("div");
+
+                eventElement.classList.add("calendar-event");
+                eventElement.classList.add(`${event.type}-event`);
+
+                eventElement.textContent = event.name;
+
+                dayElement.appendChild(eventElement);
+            });
 
             calendarGrid.appendChild(dayElement);
         }
