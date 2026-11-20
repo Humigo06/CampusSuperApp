@@ -5,24 +5,149 @@ document.addEventListener("DOMContentLoaded", function () {
     // Example calendar events
     const events = [
         {
-            date: "2026-11-20",
-            name: "Example Academic Event",
-            type: "academic",
-            credits: 0
-        },
-        {
-            date: "2026-11-24",
-            name: "Example Chapel",
+            date: "2026-11-17",
+            name: "Chapel - Brent Mencarelli",
             type: "chapel",
             credits: 1
         },
         {
-            date: "2026-11-27",
-            name: "Example Day of Worship",
+            date: "2026-11-19",
+            name: "Chapel - Neena Burgher",
             type: "chapel",
-            credits: 3
-        }
+            credits: 1
+        },
+        {
+            date: "2026-11-19",
+            name: "Midnight Chapel",
+            type: "chapel",
+            credits: 1
+        },
+        {
+            date: "2026-11-20",
+            name: "Chapel - Nate Nupanga",
+            type: "chapel",
+            credits: 1
+        },
+        {
+            date: "2026-11-24",
+            name: "Student Seminars",
+            type: "chapel",
+            credits: 1
+        },
+        {
+            date: "2026-12-01",
+            name: "Student Seminars",
+            type: "chapel",
+            credits: 2
+        },
+        {
+            date: "2026-12-03",
+            name: "Christmas Songs",
+            type: "chapel",
+            credits: 2
+        },
+        {
+            date: "2026-12-04",
+            name: "Christmas Chapel",
+            type: "chapel",
+            credits: 1
+        },
+        {
+            date: "2026-11-25",
+            name: "Thanksgiving Break",
+            type: "academic",
+            credits: 0
+        },
+        {
+            date: "2026-11-26",
+            name: "Thanksgiving Break",
+            type: "academic",
+            credits: 0
+        },
+        {
+            date: "2026-11-27",
+            name: "Thanksgiving Break",
+            type: "academic",
+            credits: 0
+        },
+        {
+            date: "2026-12-11",
+            name: "Last Day of Fall B",
+            type: "academic",
+            credits: 0
+        },
+        
     ];
+
+    // Current chapel session information
+    const currentSession = {
+        name: "Fall B",
+        startDate: "2026-10-20",
+        endDate: "2026-12-11" 
+    };
+
+    // Convert a YYYY-MM-DD date into a UTC timestamp.
+    // This avoids daylight-saving-time issues when calculating days.
+    function getDateTimestamp(dateString) {
+        const [year, month, day] = dateString.split("-").map(Number);
+
+        return Date.UTC(year, month - 1, day);
+    }
+
+    // Calculate the number of days between two dates.
+    function getDaysBetween(startDate, endDate) {
+        const start = getDateTimestamp(startDate);
+        const end = getDateTimestamp(endDate);
+
+        return Math.max(0, Math.round(
+            (end - start) / (1000 * 60 * 60 * 24)
+        ));
+    }
+
+    // Calculate and display the current session statistics.
+    function updateSessionStats() {
+
+        const daysElement = document.getElementById("days-left");
+        const creditsElement = document.getElementById("chapel-credits");
+        const sessionElement = document.getElementById("session-name");
+
+        sessionElement.textContent = currentSession.name;
+
+        // Do not calculate until the session dates are provided.
+        if (!currentSession.startDate || !currentSession.endDate) {
+            daysElement.textContent = "--";
+            creditsElement.textContent = "--";
+            return;
+        }
+
+        // Get today's date in YYYY-MM-DD format.
+        const today = new Date();
+        const todayString = [
+            today.getFullYear(),
+            String(today.getMonth() + 1).padStart(2, "0"),
+            String(today.getDate()).padStart(2, "0")
+        ].join("-");
+
+        // Calculate days remaining in the session.
+        const daysLeft = getDaysBetween(
+            todayString,
+            currentSession.endDate
+        );
+
+        daysElement.textContent = daysLeft;
+
+        // Calculate remaining chapel credits.
+        const availableCredits = events
+            .filter(event =>
+                event.type === "chapel" &&
+                event.date >= todayString &&
+                event.date >= currentSession.startDate &&
+                event.date <= currentSession.endDate
+            )
+            .reduce((total, event) => total + event.credits, 0);
+
+        creditsElement.textContent = availableCredits;
+    }
 
     // Calendar elements
     const calendarGrid = document.getElementById("calendar-grid");
@@ -131,7 +256,7 @@ document.addEventListener("DOMContentLoaded", function () {
         displayCalendar();
     });
 
-    // Display the calendar when the page loads
+    // Display the calendar when the page loads and update session stats
     displayCalendar();
-
+    updateSessionStats();
 });
