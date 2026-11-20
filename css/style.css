@@ -1,0 +1,59 @@
+
+/* General page styling */
+body {
+    background-color: #f5f5f5;
+    font-family: Arial, sans-serif;
+}
+
+/* Main page headings */
+h1 {
+    margin-bottom: 1rem;
+}
+
+/* Navigation */
+.navbar-brand {
+    font-weight: bold;
+}
+
+/* Homepage cards */
+.card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* Card images */
+.card-img-top {
+    height: 200px;
+    object-fit: cover;
+}
+
+/* Consistent spacing for main content */
+main {
+    min-height: 80vh;
+}
+
+/* Map placeholder */
+.map-placeholder {
+    min-height: 400px;
+    background-color: #e5e5e5;
+    color: #555;
+}
+
+/* Location image placeholders */
+.location-image-placeholder,
+.discount-image-placeholder {
+    min-height: 160px;
+    background-color: #e5e5e5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #555;
+}
+
+/* Responsive map sizing */
+@media (max-width: 576px) {
+    .map-placeholder {
+        min-height: 250px;
+    }
+}
