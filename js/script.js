@@ -76,6 +76,12 @@ document.addEventListener("DOMContentLoaded", function () {
             type: "academic",
             credits: 0
         },
+        {
+            date: "2027-01-12",
+            name: "First Day of Spring A",
+            type: "academic",
+            credits: 0
+        }
         
     ];
 
@@ -244,6 +250,31 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    // Update the milestone countdowns
+    function updateMilestones() {
+
+        const countdowns = document.querySelectorAll(".days-until");
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        countdowns.forEach(countdown => {
+
+            const eventDate = new Date(countdown.dataset.date + "T00:00:00");
+
+            const difference = eventDate - today;
+            const daysLeft = Math.ceil(difference / (1000 * 60 * 60 * 24));
+
+            if (daysLeft > 0) {
+                countdown.textContent = daysLeft;
+            } else if (daysLeft === 0) {
+                countdown.textContent = "Today!";
+            } else {
+                countdown.textContent = "Passed";
+            }
+        });
+    }
+
     // Move to the previous month
     previousButton.addEventListener("click", function () {
         currentDate.setMonth(currentDate.getMonth() - 1);
@@ -259,4 +290,5 @@ document.addEventListener("DOMContentLoaded", function () {
     // Display the calendar when the page loads and update session stats
     displayCalendar();
     updateSessionStats();
+    updateMilestones();
 });
