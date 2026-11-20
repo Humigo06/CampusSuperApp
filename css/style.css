@@ -57,3 +57,84 @@ main {
         min-height: 250px;
     }
 }
+
+/* Calendar statistics */
+.calendar-stat-card {
+    background-color: #f8f9fa;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin: 0;
+}
+
+/* Calendar grid */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+}
+
+.calendar-weekday {
+    text-align: center;
+    font-weight: bold;
+    padding: 10px 0;
+}
+
+.calendar-day {
+    min-height: 85px;
+    padding: 8px;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+    background-color: white;
+}
+
+.calendar-day button {
+    width: 100%;
+    height: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+}
+
+.calendar-day:hover {
+    background-color: #f1f3f5;
+}
+
+.calendar-day.empty {
+    background-color: #f8f9fa;
+}
+
+.calendar-day.today {
+    border: 2px solid #0d6efd;
+}
+
+.calendar-legend {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 5px;
+}
+
+.academic-event {
+    background-color: #0d6efd;
+}
+
+.chapel-event {
+    background-color: #198754;
+}
+
+/* Smaller screens */
+@media (max-width: 576px) {
+    .calendar-day {
+        min-height: 55px;
+        padding: 3px;
+        font-size: 0.8rem;
+    }
+
+    .calendar-weekday {
+        font-size: 0.75rem;
+    }
+}
