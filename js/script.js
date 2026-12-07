@@ -193,7 +193,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     eventElement.classList.add("calendar-event");
                     eventElement.classList.add(`${event.type}-event`);
 
+                    // Store the event name for mobile accessibility and reference
                     eventElement.textContent = event.name;
+                    eventElement.title = event.name;
 
                     dayElement.appendChild(eventElement);
                 });

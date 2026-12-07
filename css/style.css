@@ -171,19 +171,6 @@ main {
     background-color: #286B69;
 }
 
-/* Smaller screens */
-@media (max-width: 576px) {
-    .calendar-day {
-        min-height: 55px;
-        padding: 3px;
-        font-size: 0.8rem;
-    }
-
-    .calendar-weekday {
-        font-size: 0.75rem;
-    }
-}
-
 /* Events displayed inside calendar dates */
 .calendar-event {
     font-size: 0.7rem;
@@ -201,6 +188,77 @@ main {
 .calendar-event.chapel-event {
     background-color: #286B69;
 }
+
+
+/* Tablet */
+@media (max-width: 768px) {
+    .calendar-grid {
+        gap: 3px;
+    }
+
+    .calendar-day {
+        min-height: 70px;
+        padding: 5px;
+    }
+
+    .calendar-weekday {
+        font-size: 0.85rem;
+        padding: 6px 0;
+    }
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    .calendar-grid {
+        gap: 2px;
+    }
+
+    .calendar-day {
+        min-width: 0;
+        min-height: 55px;
+        padding: 4px 2px;
+        border-radius: 3px;
+        font-size: 0.8rem;
+        overflow: hidden;
+    }
+
+    .calendar-weekday {
+        padding: 5px 0;
+        font-size: 0.75rem;
+    }
+
+    /* Smaller month navigation buttons */
+    #previous-month,
+    #next-month {
+        padding: 4px 7px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+
+    #calendar-month {
+        font-size: 1rem;
+        text-align: center;
+    }
+
+    /* Display events as small colored indicators */
+    .calendar-event {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        margin: 2px 1px 0;
+        padding: 0;
+        border-radius: 50%;
+        font-size: 0;
+        vertical-align: middle;
+        overflow: hidden;
+    }
+
+    .calendar-legend {
+        width: 10px;
+        height: 10px;
+    }
+}
+
 
 /* milestone */
 .milestone-countdown {
