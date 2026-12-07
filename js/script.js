@@ -186,6 +186,11 @@ document.addEventListener("DOMContentLoaded", function () {
                     event.date === dateString
                 );
 
+                // Make the date selectable
+                dayElement.addEventListener("click", () => {
+                    displaySelectedDate(dateString, dayEvents, dayElement);
+                });
+
                 // Display each event
                 dayEvents.forEach(event => {
                     const eventElement = document.createElement("div");
@@ -202,6 +207,64 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 calendarGrid.appendChild(dayElement);
             }
+        }
+
+        // Displays events on a selected date
+        function displaySelectedDate(dateString, dayEvents, dayElement) {
+
+            const selectedDateSection =
+                document.getElementById("selected-date-section");
+
+            const selectedDateTitle =
+                document.getElementById("selected-date-title");
+
+            const selectedDateEvents =
+                document.getElementById("selected-date-events");
+
+            // Remove the previous selection
+            document.querySelectorAll(".calendar-day.selected")
+                .forEach(day => day.classList.remove("selected"));
+
+            // Highlight the newly selected date
+            dayElement.classList.add("selected");
+
+            // Format the date for display
+            const date = new Date(dateString + "T00:00:00");
+
+            selectedDateTitle.textContent = date.toLocaleDateString(
+                "en-US",
+                {
+                    weekday: "long",
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric"
+                }
+            );
+
+            // Clear previous event information
+            selectedDateEvents.innerHTML = "";
+
+            if (dayEvents.length === 0) {
+                selectedDateEvents.textContent =
+                    "There are no scheduled events for this date.";
+            } else {
+                dayEvents.forEach(event => {
+                    const eventItem = document.createElement("div");
+
+                    eventItem.classList.add(
+                        "calendar-event",
+                        `${event.type}-event`,
+                        "mb-2"
+                    );
+
+                    eventItem.textContent = event.name;
+
+                    selectedDateEvents.appendChild(eventItem);
+                });
+            }
+
+            // Show the selected date section
+            selectedDateSection.hidden = false;
         }
 
         // Calculate and display the current session statistics.

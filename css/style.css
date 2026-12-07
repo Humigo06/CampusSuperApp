@@ -133,6 +133,12 @@ main {
     border: 1px solid #dee2e6;
     border-radius: 5px;
     background-color: white;
+    cursor: pointer
+}
+
+.calendar-day.selected {
+    border: 2px solid #B5122B;
+    background-color: #FCE8EC;
 }
 
 .calendar-day button {
@@ -258,7 +264,6 @@ main {
         height: 10px;
     }
 }
-
 
 /* milestone */
 .milestone-countdown {
