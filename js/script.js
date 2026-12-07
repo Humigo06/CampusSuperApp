@@ -252,7 +252,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     const eventItem = document.createElement("div");
 
                     eventItem.classList.add(
-                        "calendar-event",
+                        "selected-date-event",
                         `${event.type}-event`,
                         "mb-2"
                     );

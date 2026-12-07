@@ -195,6 +195,17 @@ main {
     background-color: #286B69;
 }
 
+/* Full event information in the selected-date section */
+.selected-date-event {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 0 8px;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-size: 0.8rem;
+    color: white
+}
 
 /* Tablet */
 @media (max-width: 768px) {
