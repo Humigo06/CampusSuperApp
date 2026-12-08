@@ -17,7 +17,7 @@ and Flex dollar locations.
 - **Academic calendar:** Browse months with the previous and next buttons.
   Calendar events are marked by type, and the page shows the current session,
   remaining chapel credits, and countdowns to upcoming milestones.
-  Click a day to see the event(s) on that day.
+  Click a day to see the event(s) on that day. For chapel events, this also shows how many chapel credits the event is worth.
 - **Campus map and weather:** View the campus location on an interactive map
   and see current weather conditions for the campus area.
 - **Student discounts:** Browse local offers grouped by discount percentage,
