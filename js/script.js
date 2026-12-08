@@ -77,8 +77,74 @@ document.addEventListener("DOMContentLoaded", function () {
             credits: 0
         },
         {
+            date: "2026-12-12",
+            name: "First Day of Winter Break",
+            type: "academic",
+            credits: 0
+        },
+        {
+            date: "2027-01-11",
+            name: "Last Day of Winter Break",
+            type: "academic",
+            credits: 0
+        },
+        {
             date: "2027-01-12",
             name: "First Day of Spring A",
+            type: "academic",
+            credits: 0
+        },
+        {
+            date: "2027-01-18",
+            name: "MLK Day",
+            type: "academic",
+            credits: 0
+        },
+        {
+            date: "2027-03-04",
+            name: "Last Day of Spring A",
+            type: "academic",
+            credits: 0
+        },
+        {
+            date: "2027-03-5",
+            name: "First Day of Spring Break",
+            type: "academic",
+            credits: 0
+        },
+        {
+            date: "2027-03-15",
+            name: "Last Day of Spring Break",
+            type: "academic",
+            credits: 0
+        },
+        {
+            date: "2027-03-16",
+            name: "First Day of Spring B",
+            type: "academic",
+            credits: 0
+        },
+        {
+            date: "2027-03-24",
+            name: "Advising Day",
+            type: "academic",
+            credits: 0
+        },
+        {
+            date: "2027-03-26",
+            name: "Good Friday",
+            type: "academic",
+            credits: 0
+        },
+        {
+            date: "2027-04-13",
+            name: "Day of Worship",
+            type: "chapel",
+            credits: 3
+        },
+        {
+            date: "2027-05-05",
+            name: "Last Day of Spring B",
             type: "academic",
             credits: 0
         }
@@ -108,6 +174,125 @@ document.addEventListener("DOMContentLoaded", function () {
         return Math.max(0, Math.round(
             (end - start) / (1000 * 60 * 60 * 24)
         ));
+    }
+
+    // Finds the next three academic events
+    function updateUpcomingDates() {
+        const container = document.getElementById(
+            "upcoming-dates-container"
+        );
+
+        if (!container) return;
+
+        // Get today's date in YYYY-MM-DD format
+        const today = new Date();
+        const todayString = [
+            today.getFullYear(),
+            String(today.getMonth() + 1).padStart(2, "0"),
+            String(today.getDate()).padStart(2, "0")
+        ].join("-");
+
+        // Find future academic events and sort them by date
+        const upcomingEvents = events
+            .filter(event =>
+                event.type === "academic" &&
+                event.date >= todayString
+            )
+            .sort((a, b) => a.date.localeCompare(b.date));
+
+        // Combine consecutive dates with the same event name
+        const groupedEvents = [];
+
+        upcomingEvents.forEach(event => {
+            const previous = groupedEvents[groupedEvents.length - 1];
+
+            const previousDate = previous
+                ? new Date(previous.endDate + "T00:00:00Z")
+                : null;
+
+            const currentDate = new Date(event.date + "T00:00:00Z");
+
+            const isConsecutive = previous &&
+                previous.name === event.name &&
+                currentDate - previousDate === 86400000;
+
+            if (isConsecutive) {
+                previous.endDate = event.date;
+            } else {
+                groupedEvents.push({
+                    name: event.name,
+                    startDate: event.date,
+                    endDate: event.date
+                });
+            }
+        });
+
+        // Clear the existing cards
+        container.innerHTML = "";
+
+        // Display a message if no upcoming events exist
+        if (groupedEvents.length === 0) {
+            container.textContent = "There are no upcoming academic events.";
+            return;
+        }
+
+        // Display only the three soonest events
+        groupedEvents.slice(0, 3).forEach(event => {
+            const cardColumn = document.createElement("div");
+            cardColumn.classList.add("col-md-4");
+
+            const card = document.createElement("div");
+            card.classList.add("card", "h-100");
+
+            const cardBody = document.createElement("div");
+            cardBody.classList.add("card-body");
+
+            // Event name
+            const title = document.createElement("h5");
+            title.classList.add("card-title");
+            title.textContent = event.name;
+
+            // Format the event date
+            const startDate = new Date(event.startDate + "T00:00:00");
+            const endDate = new Date(event.endDate + "T00:00:00");
+
+            const formatDate = date => date.toLocaleDateString(
+                "en-US",
+                { month: "long", day: "numeric" }
+            );
+
+            let dateText = formatDate(startDate);
+
+            if (event.startDate !== event.endDate) {
+                dateText += " – " + formatDate(endDate);
+            }
+
+            const date = document.createElement("p");
+            date.classList.add("text-muted");
+            date.textContent = dateText;
+
+            // Countdown
+            const countdown = document.createElement("p");
+            countdown.classList.add("milestone-countdown");
+
+            const daysRemaining = getDaysBetween(
+                todayString,
+                event.startDate
+            );
+
+            countdown.textContent = daysRemaining === 0
+                ? "Today!"
+                : `${daysRemaining} days remaining`;
+
+            // Assemble the card
+            cardBody.appendChild(title);
+            cardBody.appendChild(date);
+            cardBody.appendChild(countdown);
+
+            card.appendChild(cardBody);
+            cardColumn.appendChild(card);
+            container.appendChild(cardColumn);
+        });
     }
 
     // Calendar elements
@@ -351,6 +536,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Display the calendar when the page loads, update session stats, and milestones
         displayCalendar();
+        updateUpcomingDates();
         updateSessionStats();
         updateMilestones();
     }
