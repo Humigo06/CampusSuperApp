@@ -2,7 +2,7 @@
 // Wait until the HTML document has loaded.
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Example calendar events
+    // Events for the last half of Fall B and entire Spring semester
     const events = [
         {
             date: "2026-11-17",
@@ -54,19 +54,13 @@ document.addEventListener("DOMContentLoaded", function () {
         },
         {
             date: "2026-11-25",
-            name: "Thanksgiving Break",
-            type: "academic",
-            credits: 0
-        },
-        {
-            date: "2026-11-26",
-            name: "Thanksgiving Break",
+            name: "First Day of Thanksgiving Break",
             type: "academic",
             credits: 0
         },
         {
             date: "2026-11-27",
-            name: "Thanksgiving Break",
+            name: "Last Day of Thanksgiving Break",
             type: "academic",
             credits: 0
         },
