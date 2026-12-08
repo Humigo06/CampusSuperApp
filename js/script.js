@@ -50,7 +50,7 @@ document.addEventListener("DOMContentLoaded", function () {
             date: "2026-12-04",
             name: "Christmas Chapel",
             type: "chapel",
-            credits: 1
+            credits: 2
         },
         {
             date: "2026-11-25",
@@ -436,7 +436,21 @@ document.addEventListener("DOMContentLoaded", function () {
                         "mb-2"
                     );
 
-                    eventItem.textContent = event.name;
+                    // Display the event name
+                    const eventName = document.createElement("strong");
+                    eventName.textContent = event.name;
+                    eventItem.appendChild(eventName);
+
+                    // Display chapel credits
+                    if (event.type === "chapel") {
+                        const credits = document.createElement("div");
+                        credits.classList.add("event-credits");
+
+                        credits.textContent =
+                            `${event.credits} ${event.credits === 1 ? "credit" : "credits"}`;
+
+                        eventItem.appendChild(credits);
+                    }
 
                     selectedDateEvents.appendChild(eventItem);
                 });
