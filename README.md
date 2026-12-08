@@ -17,6 +17,7 @@ and Flex dollar locations.
 - **Academic calendar:** Browse months with the previous and next buttons.
   Calendar events are marked by type, and the page shows the current session,
   remaining chapel credits, and countdowns to upcoming milestones.
+  Click a day to see the event(s) on that day.
 - **Campus map and weather:** View the campus location on an interactive map
   and see current weather conditions for the campus area.
 - **Student discounts:** Browse local offers grouped by discount percentage,
@@ -55,4 +56,3 @@ The site can be deployed to any static web host:
 - Add weather loading/error states with a retry option and configurable units.
 - Make discount listings easier to update, including offer details and
   expiration dates.
-- Add automated checks for calendar calculations and page behavior.
